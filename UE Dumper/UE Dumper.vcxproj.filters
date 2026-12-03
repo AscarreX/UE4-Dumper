@@ -18,9 +18,6 @@
     <ClInclude Include="Dumper.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="FileManager.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="FNames.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -36,7 +33,13 @@
     <ClInclude Include="Offsets.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="OffsetFinder.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="PropertyFlags.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="SDKGenerator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Structures.h">

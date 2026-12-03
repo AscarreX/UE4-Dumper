@@ -3,356 +3,214 @@
 #include "Includes.h"
 
 namespace Offsets {
-    uintptr_t PointerSize = sizeof(void*);
+    inline uintptr_t PointerSize = sizeof(void*);
 
-    bool isUE423 = false, isDereferencing = false, isXorDecrypt = false;
+    inline bool isUE423 = true;
+    inline bool useFField = true;
+    inline bool isDereferencing = false;
+    inline bool isXorDecrypt = false;
+    inline bool isCasePreservingName = false;
 
-    // EngineOffsets
-    uintptr_t GWorld = 0x0;
-    uintptr_t GNames = 0x0;
-    uintptr_t GUObjectArray = 0x0; // whatever found in IDA do a (minus) - FUObjectArrayToTUObjectArray to get the value or set FUObjectArrayToTUObjectArray to 0
+    inline uintptr_t GWorld = 0x0;
+    inline uintptr_t GNames = 0x0;
+    inline uintptr_t GUObjectArray = 0x0;
 
-    // TNameEntry
-    uintptr_t TNameEntryToNameString = 0x10;
+    inline uintptr_t TNameEntryToNameString = 0x10;
 
-    // FNamePool
-    uintptr_t GNamesToFNamePool = 0x0;
-    uintptr_t FNamePoolToBlocks = 0x10;
-    uintptr_t FNameStride = 0x2; // sometimes 0x4 in UE5.0+
-    uintptr_t FNamePoolToCurrentBlock = 0x8;
-    uintptr_t FNamePoolToCurrentByteCursor = 0xC;
+    inline uintptr_t GNamesToFNamePool = 0x0;
+    inline uintptr_t FNamePoolToCurrentBlock = 0x8;
+    inline uintptr_t FNamePoolToCurrentByteCursor = 0xC;
+    inline uintptr_t FNamePoolToBlocks = 0x10;
+    inline uintptr_t FNameStride = 0x2;
 
-    // FNameEntry
-    uintptr_t FNameEntryHeader = 0x0;
-    uintptr_t FNameEntryToLenBit = 0x6;
-    uintptr_t FNameEntryToString = 0x2;
+    inline uintptr_t FNameEntryHeader = 0x0;
+    inline uintptr_t FNameEntryToLenBit = 0x6;
+    inline uintptr_t FNameEntryToString = 0x2;
+    inline uintptr_t FNameSize = 0x8;
 
-    // FUObjectArray
-    uintptr_t FUObjectArrayToTUObjectArray = 0x10; // 0x10 in UE4.23+ but its already calculated at runtime in most games so set this to 0 to minus from GUObjectArray
-    uintptr_t FUObjectItemPadd = 0x0;
-    uintptr_t FUObjectItemSize = 0x18;
+    inline uintptr_t FUObjectArrayToTUObjectArray = 0x10;
+    inline uintptr_t FUObjectItemPadd = 0x0;
+    inline uintptr_t FUObjectItemSize = 0x18;
 
-    // TUObjectArray
-    uintptr_t TUObjectArrayToNumElements = 0x14;
+    inline uintptr_t TUObjectArrayToMaxElements = 0x10;
+    inline uintptr_t TUObjectArrayToNumElements = 0x14;
+    inline uintptr_t TUObjectArrayToMaxChunks = 0x18;
+    inline uintptr_t TUObjectArrayToNumChunks = 0x1C;
+    inline uint32_t TUObjectArrayChunkSize = 0x10000;
 
-    // UObject
-    uintptr_t UObjectToInternalIndex = 0xC;
-    uintptr_t UObjectToClassPrivate = 0x10;
-    uintptr_t UObjectToFNameIndex = UObjectToClassPrivate + PointerSize;
-    uintptr_t UObjectToOuterPrivate = UObjectToFNameIndex + PointerSize;
+    inline uintptr_t UObjectToInternalIndex = 0xC;
+    inline uintptr_t UObjectToClassPrivate = 0x10;
+    inline uintptr_t UObjectToFNameIndex = UObjectToClassPrivate + PointerSize;
+    inline uintptr_t UObjectToOuterPrivate = UObjectToFNameIndex + PointerSize;
 
-    // FField
-    uintptr_t FFieldToClass = 0x8;
-    uintptr_t FFieldToNext = FFieldToClass + 0x10;
-    uintptr_t FFieldToName = FFieldToNext + PointerSize;
+    inline uintptr_t FFieldToClass = 0x8;
+    inline uintptr_t FFieldToNext = 0x20;
+    inline uintptr_t FFieldToName = 0x28;
+    inline uintptr_t FFieldClassToName = 0x0;
 
-    // UField
-    uintptr_t UFieldToNext = 0x28;
+    inline uintptr_t UFieldToNext = 0x28;
 
-    // UStruct
-    uintptr_t UStructToSuperStruct = 0x40;
-    uintptr_t UStructToChildren = UStructToSuperStruct + PointerSize;
-    uintptr_t UStructToChildProperties = 0x50;
+    inline uintptr_t UStructToSuperStruct = 0x40;
+    inline uintptr_t UStructToChildren = UStructToSuperStruct + PointerSize;
+    inline uintptr_t UStructToChildProperties = 0x50;
+    inline uintptr_t UStructToSize = 0x58;
+    inline uintptr_t UStructToMinAlignment = 0x5C;
 
-    // UFunction
-    uintptr_t UFunctionToFunctionFlags = 0xB0;
-    uintptr_t UFunctionToFunc = UFunctionToFunctionFlags + UFieldToNext;
+    inline uintptr_t UEnumToNames = 0x40;
+    inline uintptr_t UEnumEntrySize = 0x10;
 
-    // UProperty
-    uintptr_t UPropertyToElementSize = 0x34;
-    uintptr_t UPropertyToPropertyFlags = UPropertyToElementSize + 0x4;
-    uintptr_t UPropertyToOffsetInternal = 0x44;
+    inline uintptr_t UFunctionToFunctionFlags = 0xB0;
+    inline uintptr_t UFunctionToFunc = UFunctionToFunctionFlags + UFieldToNext;
 
-    // UBoolProperty
-    uintptr_t UBoolPropertyToFieldSize = 0x70;
-    uintptr_t UBoolPropertyToByteOffset = UBoolPropertyToFieldSize + 0x1;
-    uintptr_t UBoolPropertyToByteMask = UBoolPropertyToByteOffset + 0x1;
-    uintptr_t UBoolPropertyToFieldMask = UBoolPropertyToByteMask + 0x1;
+    inline uintptr_t UPropertyToElementSize = 0x3C;
+    inline uintptr_t UPropertyToPropertyFlags = UPropertyToElementSize + 0x4;
+    inline uintptr_t UPropertyToOffsetInternal = 0x4C;
 
-    // UObjectProperty
-    uintptr_t UObjectPropertyToPropertyClass = UBoolPropertyToFieldSize;
+    inline uintptr_t UBoolPropertyToFieldSize = 0x78;
+    inline uintptr_t UBoolPropertyToByteOffset = UBoolPropertyToFieldSize + 0x1;
+    inline uintptr_t UBoolPropertyToByteMask = UBoolPropertyToByteOffset + 0x1;
+    inline uintptr_t UBoolPropertyToFieldMask = UBoolPropertyToByteMask + 0x1;
 
-    // UMapProperty
-    uintptr_t UMapPropertyToKeyProp = UBoolPropertyToFieldSize;
-    uintptr_t UMapPropertyToValueProp = UMapPropertyToKeyProp + PointerSize;
+    inline uintptr_t UObjectPropertyToPropertyClass = UBoolPropertyToFieldSize;
 
-    // USetProperty
-    uintptr_t USetPropertyToElementProp = UBoolPropertyToFieldSize;
+    inline uintptr_t UMapPropertyToKeyProp = UBoolPropertyToFieldSize;
+    inline uintptr_t UMapPropertyToValueProp = UMapPropertyToKeyProp + PointerSize;
 
-    // UStructProperty
-    uintptr_t UStructPropertyToStruct = UBoolPropertyToFieldSize;
+    inline uintptr_t USetPropertyToElementProp = UBoolPropertyToFieldSize;
 
-    // UArrayProperty
-    uintptr_t UArrayPropertyToInnerProperty = UBoolPropertyToFieldSize + PointerSize;
+    inline uintptr_t UStructPropertyToStruct = UBoolPropertyToFieldSize;
 
-    // UClassProperty
-    uintptr_t UClassPropertyToMetaClass = UBoolPropertyToFieldSize + PointerSize;
+    inline uintptr_t UArrayPropertyToInnerProperty = UBoolPropertyToFieldSize;
 
-    // UInterfaceProperty
-    uintptr_t UInterfacePropertyToUInterface = UBoolPropertyToFieldSize + PointerSize;
+    inline uintptr_t UClassPropertyToMetaClass = UBoolPropertyToFieldSize + PointerSize;
 
-    // UWorld
-    uintptr_t UWorldToPersistentLevel = 0x30;
+    inline uintptr_t UInterfacePropertyToUInterface = UBoolPropertyToFieldSize;
 
-    // ULevel
-    uintptr_t ULevelToAActors = 0x98;
-    uintptr_t ULevelToAActorsCount = ULevelToAActors + PointerSize;
+    inline uintptr_t UEnumPropertyToUnderlyingProp = UBoolPropertyToFieldSize;
+    inline uintptr_t UEnumPropertyToEnum = UBoolPropertyToFieldSize + PointerSize;
+    inline uintptr_t UBytePropertyToEnum = UBoolPropertyToFieldSize;
 
-    /*
-    Most of the time the Offsets for 
-    UBoolPropertyToFieldSize, UObjectPropertyToPropertyClass, UMapPropertyToKeyProp, USetPropertyToElementProp & UStructPropertyToStruct are all same
-    sometimes even UArrayPropertyToInnerProperty
+    inline uintptr_t UWorldToPersistentLevel = 0x30;
 
-    and 
-    
-    UArrayPropertyToInnerProperty, UClassPropertyToMetaClass, UInterfacePropertyToUInterface are all same
+    inline uintptr_t ULevelToAActors = 0x98;
+    inline uintptr_t ULevelToAActorsCount = ULevelToAActors + PointerSize;
 
-    Also most of the time (Almost 100% for me) UArrayPropertyToInnerProperty, UClassPropertyToMetaClass, UInterfacePropertyToUInterface are +0x8 from UBoolPropertyToFieldSize
-    
-    */
+    inline int32_t ProcessEventIdx = -1;
+    inline uintptr_t ProcessEventAddress = 0x0;
 
-    void ReadyOrNot() {
-        Memory.GameName = "ReadyOrNot";
-        Memory.TargetProcess = "ReadyOrNotSteam-Win64-Shipping.exe";
-
-        isUE423 = true;
-
-        GWorld = 0x90F4AD8;
-        GNames = 0x8EE1B80;
-        GUObjectArray = 0x8F87F20;
+    inline void SyncBoolPropertyDerivedOffsets() {
+        UBoolPropertyToByteOffset = UBoolPropertyToFieldSize + 0x1;
+        UBoolPropertyToByteMask = UBoolPropertyToByteOffset + 0x1;
+        UBoolPropertyToFieldMask = UBoolPropertyToByteMask + 0x1;
     }
 
-    void Bloodlines2() {
-        Memory.GameName = "Bloodlines2";
-        Memory.TargetProcess = "Bloodlines2-Win64-Shipping.exe";
-
+    inline void ResetDefaults() {
+        PointerSize = sizeof(void*);
         isUE423 = true;
+        useFField = true;
+        isDereferencing = false;
+        isXorDecrypt = false;
+        isCasePreservingName = false;
 
-        GWorld = 0x805F138;
-        GNames = 0x7E4BDC0;
-        GUObjectArray = 0x7EF21A0;
-    }
+        GWorld = 0x0;
+        GNames = 0x0;
+        GUObjectArray = 0x0;
 
-    void DarkHours() {
-        Memory.GameName = "DarkHours";
-        Memory.TargetProcess = "darkhours-Win64-Shipping.exe";
+        TNameEntryToNameString = 0x10;
 
-        isUE423 = true;
+        GNamesToFNamePool = 0x0;
+        FNamePoolToCurrentBlock = 0x8;
+        FNamePoolToCurrentByteCursor = 0xC;
+        FNamePoolToBlocks = 0x10;
+        FNameStride = 0x2;
 
-        GWorld = 0x8AD7648;
-        GNames = 0x889C5C0;
-        GUObjectArray = 0x8953990;
-    }
+        FNameEntryHeader = 0x0;
+        FNameEntryToLenBit = 0x6;
+        FNameEntryToString = 0x2;
+        FNameSize = 0x8;
 
-    void HarshDoorstop() {
-        Memory.GameName = "HarshDoorstop";
-        Memory.TargetProcess = "HarshDoorstop-Win64-Shipping.exe";
+        FUObjectArrayToTUObjectArray = 0x10;
+        FUObjectItemPadd = 0x0;
+        FUObjectItemSize = 0x18;
 
-        isUE423 = true;
+        TUObjectArrayToMaxElements = 0x10;
+        TUObjectArrayToNumElements = 0x14;
+        TUObjectArrayToMaxChunks = 0x18;
+        TUObjectArrayToNumChunks = 0x1C;
+        TUObjectArrayChunkSize = 0x10000;
 
-        GWorld = 0x43BC978;
-        GNames = 0x4261C40;
-        GUObjectArray = 0x427A678;
+        UObjectToInternalIndex = 0xC;
+        UObjectToClassPrivate = 0x10;
+        UObjectToFNameIndex = UObjectToClassPrivate + PointerSize;
+        UObjectToOuterPrivate = UObjectToFNameIndex + PointerSize;
 
-        FFieldToNext = FFieldToClass + 0x18;
-        FFieldToName = FFieldToNext + PointerSize;
+        FFieldToClass = 0x8;
+        FFieldToNext = 0x20;
+        FFieldToName = 0x28;
+        FFieldClassToName = 0x0;
+
+        UFieldToNext = 0x28;
+
+        UStructToSuperStruct = 0x40;
+        UStructToChildren = UStructToSuperStruct + PointerSize;
+        UStructToChildProperties = 0x50;
+        UStructToSize = 0x58;
+        UStructToMinAlignment = 0x5C;
+
+        UEnumToNames = 0x40;
+        UEnumEntrySize = 0x10;
+
+        UFunctionToFunctionFlags = 0xB0;
+        UFunctionToFunc = UFunctionToFunctionFlags + UFieldToNext;
 
         UPropertyToElementSize = 0x3C;
         UPropertyToPropertyFlags = UPropertyToElementSize + 0x4;
         UPropertyToOffsetInternal = 0x4C;
 
         UBoolPropertyToFieldSize = 0x78;
-        UBoolPropertyToByteOffset = UBoolPropertyToFieldSize + 0x1;
-        UBoolPropertyToByteMask = UBoolPropertyToByteOffset + 0x1;
-        UBoolPropertyToFieldMask = UBoolPropertyToByteMask + 0x1;
+        SyncBoolPropertyDerivedOffsets();
 
         UObjectPropertyToPropertyClass = UBoolPropertyToFieldSize;
-
         UMapPropertyToKeyProp = UBoolPropertyToFieldSize;
         UMapPropertyToValueProp = UMapPropertyToKeyProp + PointerSize;
-
         USetPropertyToElementProp = UBoolPropertyToFieldSize;
-
         UStructPropertyToStruct = UBoolPropertyToFieldSize;
-
         UArrayPropertyToInnerProperty = UBoolPropertyToFieldSize;
-
-        UClassPropertyToMetaClass = UBoolPropertyToFieldSize;
-
+        UClassPropertyToMetaClass = UBoolPropertyToFieldSize + PointerSize;
         UInterfacePropertyToUInterface = UBoolPropertyToFieldSize;
+        UEnumPropertyToUnderlyingProp = UBoolPropertyToFieldSize;
+        UEnumPropertyToEnum = UBoolPropertyToFieldSize + PointerSize;
+        UBytePropertyToEnum = UBoolPropertyToFieldSize;
+
+        UWorldToPersistentLevel = 0x30;
+        ULevelToAActors = 0x98;
+        ULevelToAActorsCount = ULevelToAActors + PointerSize;
+
+        ProcessEventIdx = -1;
+        ProcessEventAddress = 0x0;
     }
 
-    void BlackStigma() {
-        Memory.GameName = "BlackStigma";
-        Memory.TargetProcess = "StigmaClient-Win64-Shipping.exe";
-
-        isUE423 = true;
-
-        GWorld = 0x7C1FF28;
-        GNames = 0x7A0CC40;
-        GUObjectArray = 0x7AB3020;
+    inline std::string FormatSummary() {
+        std::ostringstream ss;
+        ss << std::hex;
+        ss << "=== Offsets ===\n";
+        ss << "GNames        : 0x" << GNames << "\n";
+        ss << "GUObjectArray : 0x" << GUObjectArray << "\n";
+        ss << "GWorld        : 0x" << GWorld << "\n";
+        ss << "ProcessEvent  : 0x" << ProcessEventAddress
+           << " (Idx: " << std::dec << ProcessEventIdx << std::hex << ")\n";
+        return ss.str();
     }
 
-    void HogwartsLegacy() {
-        Memory.GameName = "HogwartsLegacy";
-        Memory.TargetProcess = "HogwartsLegacy.exe";
-
-        isUE423 = true;
-
-        GWorld = 0x99B5238;
-        GNames = 0x97C2680;
-        GUObjectArray = 0x97FEBD0;
-
-        FFieldToNext = FFieldToClass + 0x18;
-        FFieldToName = FFieldToNext + PointerSize;
-
-        UPropertyToElementSize = 0x3C;
-        UPropertyToPropertyFlags = UPropertyToElementSize + 0x4;
-        UPropertyToOffsetInternal = 0x4C;
-
-        UBoolPropertyToFieldSize = 0x78;
-        UBoolPropertyToByteOffset = UBoolPropertyToFieldSize + 0x1;
-        UBoolPropertyToByteMask = UBoolPropertyToByteOffset + 0x1;
-        UBoolPropertyToFieldMask = UBoolPropertyToByteMask + 0x1;
-
-        UObjectPropertyToPropertyClass = UBoolPropertyToFieldSize;
-
-        UMapPropertyToKeyProp = UBoolPropertyToFieldSize;
-        UMapPropertyToValueProp = UMapPropertyToKeyProp + PointerSize;
-
-        USetPropertyToElementProp = UBoolPropertyToFieldSize;
-
-        UStructPropertyToStruct = UBoolPropertyToFieldSize;
-
-        UArrayPropertyToInnerProperty = UBoolPropertyToFieldSize;
-
-        UClassPropertyToMetaClass = UBoolPropertyToFieldSize;
-
-        UInterfacePropertyToUInterface = UBoolPropertyToFieldSize;
+    inline void PrintSummary() {
+        std::cout << "\n" << FormatSummary() << std::endl;
     }
 
-    void RogueCompany() {
-        Memory.GameName = "RogueCompany";
-        Memory.TargetProcess = "RogueCompany.exe";
-
-        isUE423 = true;
-
-        GWorld = 0x72597A8;
-        GNames = 0x70EA640;
-        GUObjectArray = 0x71168A8;
-
-        FFieldToNext = FFieldToClass + 0x18;
-        FFieldToName = FFieldToNext + PointerSize;
-
-        UPropertyToElementSize = 0x3C;
-        UPropertyToPropertyFlags = UPropertyToElementSize + 0x4;
-        UPropertyToOffsetInternal = 0x4C;
-
-        UBoolPropertyToFieldSize = 0x78;
-        UBoolPropertyToByteOffset = UBoolPropertyToFieldSize + 0x1;
-        UBoolPropertyToByteMask = UBoolPropertyToByteOffset + 0x1;
-        UBoolPropertyToFieldMask = UBoolPropertyToByteMask + 0x1;
-
-        UObjectPropertyToPropertyClass = UBoolPropertyToFieldSize;
-
-        UMapPropertyToKeyProp = UBoolPropertyToFieldSize;
-        UMapPropertyToValueProp = UMapPropertyToKeyProp + PointerSize;
-
-        USetPropertyToElementProp = UBoolPropertyToFieldSize;
-
-        UStructPropertyToStruct = UBoolPropertyToFieldSize;
-
-        UArrayPropertyToInnerProperty = UBoolPropertyToFieldSize;
-
-        UClassPropertyToMetaClass = UBoolPropertyToFieldSize;
-
-        UInterfacePropertyToUInterface = UBoolPropertyToFieldSize;
+    inline void SaveToFile(const std::string& path) {
+        std::ofstream out(path, std::ios::out | std::ios::trunc);
+        if (out.is_open()) {
+            out << FormatSummary();
+            out.close();
+        }
     }
-
-    void SevenDeadlySins() {
-        Memory.GameName = "Seven Deadly Sins";
-        Memory.TargetProcess = "SevenDeadlySins_Origin-Win64-Shipping.exe";
-
-        isUE423 = true;
-
-        GWorld = 0xBBF7848;
-        GNames = 0xB9958C0;
-        GUObjectArray = 0xBA79070;
-    }
-
-    void DarkestDays() {
-        Memory.GameName = "DarkestDays";
-        Memory.TargetProcess = "ProjectNow-Win64-Shipping.exe";
-
-        isUE423 = true;
-
-        GWorld = 0x66B3B20;
-        GNames = 0x6530B00;
-        GUObjectArray = 0x656D950;
-
-        FFieldToNext = FFieldToClass + 0x18;
-        FFieldToName = FFieldToNext + PointerSize;
-
-        UPropertyToElementSize = 0x3C;
-        UPropertyToPropertyFlags = UPropertyToElementSize + 0x4;
-        UPropertyToOffsetInternal = 0x4C;
-
-        UBoolPropertyToFieldSize = 0x78;
-        UBoolPropertyToByteOffset = UBoolPropertyToFieldSize + 0x1;
-        UBoolPropertyToByteMask = UBoolPropertyToByteOffset + 0x1;
-        UBoolPropertyToFieldMask = UBoolPropertyToByteMask + 0x1;
-
-        UObjectPropertyToPropertyClass = UBoolPropertyToFieldSize;
-
-        UMapPropertyToKeyProp = UBoolPropertyToFieldSize;
-        UMapPropertyToValueProp = UMapPropertyToKeyProp + PointerSize;
-
-        USetPropertyToElementProp = UBoolPropertyToFieldSize;
-
-        UStructPropertyToStruct = UBoolPropertyToFieldSize;
-
-        UArrayPropertyToInnerProperty = UBoolPropertyToFieldSize;
-
-        UClassPropertyToMetaClass = UBoolPropertyToFieldSize;
-
-        UInterfacePropertyToUInterface = UBoolPropertyToFieldSize;
-    }
-
-    void Mir4S() {
-        Memory.GameName = "Mir4S";
-        Memory.TargetProcess = "Mir4S.exe";
-
-        isUE423 = true;
-
-        GWorld = 0x8289208;
-        GNames = 0x81017C0;
-        GUObjectArray = 0x813DE50;
-
-        FFieldToNext = FFieldToClass + 0x18;
-        FFieldToName = FFieldToNext + PointerSize;
-
-        UPropertyToElementSize = 0x3C; 
-        UPropertyToPropertyFlags = UPropertyToElementSize + 0x4;
-        UPropertyToOffsetInternal = 0x4C;
-
-        UBoolPropertyToFieldSize = 0x78;
-        UBoolPropertyToByteOffset = UBoolPropertyToFieldSize + 0x1;
-        UBoolPropertyToByteMask = UBoolPropertyToByteOffset + 0x1;
-        UBoolPropertyToFieldMask = UBoolPropertyToByteMask + 0x1;
-
-        UObjectPropertyToPropertyClass = UBoolPropertyToFieldSize;
-
-        UMapPropertyToKeyProp = UBoolPropertyToFieldSize;
-        UMapPropertyToValueProp = UMapPropertyToKeyProp + PointerSize;
-
-        USetPropertyToElementProp = UBoolPropertyToFieldSize;
-
-        UStructPropertyToStruct = UBoolPropertyToFieldSize;
-
-        UArrayPropertyToInnerProperty = UBoolPropertyToFieldSize;
-
-        UClassPropertyToMetaClass = UBoolPropertyToFieldSize;
-
-        UInterfacePropertyToUInterface = UBoolPropertyToFieldSize;
-    }
-};
+}

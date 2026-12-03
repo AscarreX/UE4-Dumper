@@ -3,24 +3,19 @@
 #include "Memory.h"
 
 struct FString {
-    uintptr_t Data;
-    INT32 Count;
-
-    const char* c_str() {
-        char* str = new char[Count];
-        for (int i = 0; i < Count; i++) {
-            char data = Read<char>(Data + (2 * i));
-            str[i] = isascii(data) ? data : '?';
-        }
-        return (const char*)str;
-    }
+    uintptr_t Data = 0;
+    INT32 Count = 0;
+    INT32 Max = 0;
 
     std::string toString() const {
+        if (!Data || Count <= 0 || Count > 4096) return "";
+        std::vector<uint16_t> chars = ReadArray<uint16_t>(Data, static_cast<size_t>(Count));
+        if (chars.empty()) return "";
         std::string str;
-        str.reserve(Count);
-        for (int i = 0; i < Count; i++) {
-            char data = Read<char>(Data + (2 * i));
-            str += isascii(data) ? data : '?';
+        str.reserve(chars.size());
+        for (uint16_t ch : chars) {
+            if (ch == 0) break;
+            str += (ch < 128) ? static_cast<char>(ch) : '?';
         }
         return str;
     }
@@ -40,22 +35,24 @@ struct WideStr {
     }
 
     static wchar_t surrogate_to_utf32(uint16_t high, uint16_t low) {
-        return (high << 10) + low - 0x35fdc00;
+        return static_cast<wchar_t>((high << 10) + low - 0x35fdc00);
     }
 
     static std::wstring w_str(uintptr_t str, size_t len) {
         std::vector<uint16_t> source = ReadArray<uint16_t>(str, len);
-        std::wstring output(len, L'\0');
+        if (source.size() < len) return L"";
+        std::wstring output;
+        output.reserve(len);
 
         for (size_t i = 0; i < len; i++) {
             const uint16_t uc = source[i];
             if (!is_surrogate(uc)) {
-                output[i] = uc;
+                output.push_back(static_cast<wchar_t>(uc));
+            } else if (is_high_surrogate(uc) && (i + 1) < len && is_low_surrogate(source[i + 1])) {
+                output.push_back(surrogate_to_utf32(uc, source[i + 1]));
+                ++i;
             } else {
-                if (is_high_surrogate(uc) && is_low_surrogate(source[i]))
-                    output[i] = surrogate_to_utf32(uc, source[i]);
-                else
-                    output[i] = L'?';
+                output.push_back(L'?');
             }
         }
 
@@ -63,59 +60,84 @@ struct WideStr {
     }
 
     static std::string getString(uintptr_t StrPtr, int StrLength) {
-        std::wstring str = w_str(StrPtr, StrLength);
+        if (StrLength <= 0 || StrLength > 1024) return "";
+        std::wstring str = w_str(StrPtr, static_cast<size_t>(StrLength));
+        if (str.empty()) return "";
 
-        size_t bufferSize = str.size() * 4 + 1;
-        std::vector<char> buffer(bufferSize, '\0');
-        size_t converted = 0;
-
-        errno_t err = wcstombs_s(&converted, buffer.data(), bufferSize, str.c_str(), _TRUNCATE);
-        if (err != 0) return "";
-        return std::string(buffer.data());
+        int needed = WideCharToMultiByte(CP_UTF8, 0, str.c_str(), static_cast<int>(str.size()), nullptr, 0, nullptr, nullptr);
+        if (needed <= 0) return "";
+        std::string out(static_cast<size_t>(needed), '\0');
+        WideCharToMultiByte(CP_UTF8, 0, str.c_str(), static_cast<int>(str.size()), out.data(), needed, nullptr, nullptr);
+        return out;
     }
 };
 
-std::string GetNameFromFName(int index) {
+inline std::unordered_map<uint32_t, std::string> g_FNameCache;
+
+inline void ClearFNameCache() {
+    g_FNameCache.clear();
+}
+
+inline std::string GetNameFromFName(uint32_t index) {
+    auto cached = g_FNameCache.find(index);
+    if (cached != g_FNameCache.end()) {
+        return cached->second;
+    }
+
+    std::string result = "None";
+
     if (Offsets::isUE423) {
         uint32_t Block = index >> 16;
-        uint16_t Offset = index & 65535;
+        uint16_t Offset = static_cast<uint16_t>(index & 0xFFFF);
 
         uintptr_t FNamePool = (Memory.ModuleBase + Offsets::GNames) + Offsets::GNamesToFNamePool;
+        uintptr_t NamePoolChunk = Read<uintptr_t>(FNamePool + Offsets::FNamePoolToBlocks + (static_cast<uintptr_t>(Block) * Offsets::PointerSize));
+        if (!IsCanonicalUserAddress(NamePoolChunk)) {
+            return result;
+        }
 
-        uintptr_t NamePoolChunk = Read<uintptr_t>(FNamePool + Offsets::FNamePoolToBlocks + (Block * Offsets::PointerSize));
         uintptr_t FNameEntry = NamePoolChunk + (Offsets::FNameStride * Offset);
-
-        INT16 FNameEntryHeader = Read<INT16>(FNameEntry + Offsets::FNameEntryHeader);
+        UINT16 FNameEntryHeader = Read<UINT16>(FNameEntry + Offsets::FNameEntryHeader);
         uintptr_t StrPtr = FNameEntry + Offsets::FNameEntryToString;
-        int StrLength = FNameEntryHeader >> Offsets::FNameEntryToLenBit;
-
-        bool wide = FNameEntryHeader & 1;
+        int StrLength = static_cast<int>(FNameEntryHeader >> Offsets::FNameEntryToLenBit);
+        bool wide = (FNameEntryHeader & 1) != 0;
 
         if (StrLength > 0 && StrLength < 250) {
-            if (Offsets::isXorDecrypt) {
-                return wide ? DecryptXorCypher(WideStr::getString(StrPtr, StrLength)) : DecryptXorCypher(ReadStringNew(StrPtr, StrLength));
-            } else {
-                return wide ? WideStr::getString(StrPtr, StrLength) : ReadStringNew(StrPtr, StrLength);
+            result = wide ? WideStr::getString(StrPtr, StrLength) : ReadStringNew(StrPtr, static_cast<size_t>(StrLength));
+            if (Offsets::isXorDecrypt && !result.empty()) {
+                result = DecryptXorCypher(result);
             }
-        } else {
-            return "None";
+            if (result.empty()) result = "None";
         }
     } else {
-        static uintptr_t TNameEntryArray;
-
+        uintptr_t TNameEntryArray = 0;
         if (Offsets::isDereferencing) {
             TNameEntryArray = Read<uintptr_t>(Read<uintptr_t>(Memory.ModuleBase + Offsets::GNames));
         } else {
             TNameEntryArray = Read<uintptr_t>(Memory.ModuleBase + Offsets::GNames);
         }
+        if (!IsCanonicalUserAddress(TNameEntryArray)) {
+            return result;
+        }
 
         uintptr_t FNameEntryArray = Read<uintptr_t>(TNameEntryArray + ((index / 0x4000) * Offsets::PointerSize));
-        uintptr_t FNameEntry = Read<uintptr_t>(FNameEntryArray + ((index % 0x4000) * Offsets::PointerSize));
-
-        if (Offsets::isXorDecrypt) {
-            return DecryptXorCypher(ReadString(FNameEntry + Offsets::TNameEntryToNameString));
-        } else {
-            return ReadString(FNameEntry + Offsets::TNameEntryToNameString);
+        if (!IsCanonicalUserAddress(FNameEntryArray)) {
+            return result;
         }
+        uintptr_t FNameEntry = Read<uintptr_t>(FNameEntryArray + ((index % 0x4000) * Offsets::PointerSize));
+        if (!IsCanonicalUserAddress(FNameEntry)) {
+            return result;
+        }
+
+        result = ReadString(FNameEntry + Offsets::TNameEntryToNameString);
+        if (Offsets::isXorDecrypt && !result.empty()) {
+            result = DecryptXorCypher(result);
+        }
+        if (result.empty()) result = "None";
     }
+
+    if (g_FNameCache.size() < 250000) {
+        g_FNameCache.emplace(index, result);
+    }
+    return result;
 }

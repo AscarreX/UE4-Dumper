@@ -128,13 +128,14 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Dumper.h" />
-    <ClInclude Include="FileManager.h" />
     <ClInclude Include="FNames.h" />
     <ClInclude Include="GUObjects.h" />
     <ClInclude Include="Includes.h" />
     <ClInclude Include="Memory.h" />
+    <ClInclude Include="OffsetFinder.h" />
     <ClInclude Include="Offsets.h" />
     <ClInclude Include="PropertyFlags.h" />
+    <ClInclude Include="SDKGenerator.h" />
     <ClInclude Include="Structures.h" />
   </ItemGroup>
   <ItemGroup>

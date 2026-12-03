@@ -1,25 +1,34 @@
 #pragma once
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <Windows.h>
 #include <TlHelp32.h>
-#include <filesystem>
-#include <functional>
-#include <iostream>
-#include <iomanip>
-#include <fstream>
-#include <tchar.h>
 #include <Psapi.h>
-#include <string>
-#include <thread>
-#include <vector>
+#include <tchar.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cstdint>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <iomanip>
+#include <iostream>
 #include <list>
 #include <map>
-
+#include <memory>
+#include <sstream>
+#include <string>
+#include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 namespace fs = std::filesystem;
 
-std::vector<UINT32> structIDMap;
+inline std::unordered_set<uintptr_t> scannedStructPtrs;
 
 struct KeyAction {
     int key;
@@ -28,9 +37,12 @@ struct KeyAction {
 };
 
 struct MemoryRequirements {
-    LPCSTR TargetProcess;
-    LPCSTR GameName;
-    DWORD ProcessId;
-    HANDLE ProcessHandle;
-    uintptr_t ModuleBase;
-} Memory;
+    std::string TargetProcess;
+    std::string GameName;
+    DWORD ProcessId = 0;
+    HANDLE ProcessHandle = nullptr;
+    uintptr_t ModuleBase = 0;
+    size_t ModuleSize = 0;
+};
+
+inline MemoryRequirements Memory;
